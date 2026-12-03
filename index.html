@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Login</title><style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #101828, #344767);
+}
+
+.container {
+    width: 90%;
+    max-width: 390px;
+    background: white;
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px #0004;
+}
+
+h2 {
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin: 9px 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    background: #3459e6;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+}
+
+.switch {
+    text-align: center;
+    margin-top: 22px;
+    color: #3459e6;
+    cursor: pointer;
+}
+
+.success-page {
+    display: none;
+    text-align: center;
+}
+
+.success-icon {
+    font-size: 65px;
+    margin: 15px;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    color: #333;
+}
+</style></head><body><div class="container" id="loginContainer"><h2 id="heading">Welcome Back</h2>
+
+<p class="subtitle" id="subtitle">
+    Login to your account
+</p>
+
+<input type="text" id="username"
+       placeholder="Enter Username"
+       autocomplete="username">
+
+<input type="password" id="password"
+       placeholder="Enter Password"
+       autocomplete="current-password">
+
+<button id="submitBtn" onclick="submitForm()">
+    Login
+</button>
+
+<div class="switch" onclick="toggleMode()" id="switchText">
+    Don't have an account? Sign Up
+</div>
+
+<div id="message"></div>
+
+</div><!-- LOGIN SUCCESS PAGE --><div class="container success-page" id="successPage"><div class="success-icon">✅</div>
+
+<h2>Login Successful!</h2>
+
+<p class="subtitle">
+    Welcome to your account.
+</p>
+
+<h3 id="welcomeUser"></h3>
+
+</div><script>
+
+// PASTE YOUR GOOGLE APPS SCRIPT URL HERE
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQL9IMsSZN4-QbtgcX69KSdOVB0mHzqcg9-QT4frYgBQNg86VRlVhNUz7rn4ra9N4H/exec";
+
+let registerMode = false;
+
+function toggleMode() {
+
+    registerMode = !registerMode;
+
+    document.getElementById("heading").innerText =
+        registerMode ? "Create Account" : "Welcome Back";
+
+    document.getElementById("subtitle").innerText =
+        registerMode ? "Register your new account" : "Login to your account";
+
+    document.getElementById("submitBtn").innerText =
+        registerMode ? "Sign Up" : "Login";
+
+    document.getElementById("switchText").innerText =
+        registerMode
+        ? "Already registered? Login"
+        : "Don't have an account? Sign Up";
+
+    document.getElementById("password").value = "";
+
+    document.getElementById("password").autocomplete =
+        registerMode ? "new-password" : "current-password";
+
+    document.getElementById("message").innerText = "";
+}
+
+async function submitForm() {
+
+    const username =
+        document.getElementById("username").value.trim();
+
+    const password =
+        document.getElementById("password").value;
+
+    const button =
+        document.getElementById("submitBtn");
+
+    const message =
+        document.getElementById("message");
+
+    if (!SCRIPT_URL.startsWith("https://script.google.com/")) {
+        alert("Please add your Google Apps Script URL.");
+        return;
+    }
+
+    if (!username || !password) {
+        alert("Please enter username and password.");
+        return;
+    }
+
+    if (registerMode && password.length < 10) {
+        alert("Password must contain at least 10 characters.");
+        return;
+    }
+
+    button.disabled = true;
+    message.innerText = "Please wait...";
+
+    try {
+
+        const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: new URLSearchParams({
+                action: registerMode ? "register" : "login",
+                username: username,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success && registerMode) {
+
+            alert("🎉 Registered Successfully!");
+
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+
+            toggleMode();
+
+        }
+
+        else if (result.success && !registerMode) {
+
+            document.getElementById("loginContainer").style.display = "none";
+
+            document.getElementById("successPage").style.display = "block";
+
+            document.getElementById("welcomeUser").innerText =
+                "Welcome, " + username + "!";
+
+        }
+
+        else {
+
+            alert(result.message || "Login failed. Please try again.");
+
+        }
+
+    } catch (error) {
+
+        alert("Connection error. Please check your internet and script deployment.");
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+}
+
+</script></body>
+  </html>
